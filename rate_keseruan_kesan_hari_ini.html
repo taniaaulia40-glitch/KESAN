@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selamat Ulang Tahun, Sayang! ❤️</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Quicksand & Dancing Script -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Custom Fonts */
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #ffe4ec 0%, #ffc2d4 40%, #ff8fa3 75%, #e63956 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-romantic {
+      font-family: 'Dancing Script', cursive;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 50px rgba(200, 29, 64, 0.22), inset 0 0 20px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Rating Button Animations */
+    .rate-btn {
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .rate-btn:hover {
+      transform: translateY(-6px) scale(1.1);
+      box-shadow: 0 12px 24px rgba(225, 29, 72, 0.28);
+    }
+
+    .rate-btn:active {
+      transform: scale(0.92);
+    }
+
+    .rate-btn.selected {
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+      color: #ffffff;
+      border-color: #ffccd5;
+      transform: translateY(-8px) scale(1.14);
+      box-shadow: 0 14px 28px rgba(201, 24, 74, 0.42);
+      animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.9); }
+      50% { transform: translateY(-12px) scale(1.2); }
+      100% { transform: translateY(-8px) scale(1.14); }
+    }
+
+    /* Gentle Floating Animation for Icons */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Heart Burst Particle on Click */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 18px;
+      animation: burstFly 0.85s ease-out forwards;
+    }
+
+    @keyframes burstFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.6) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot));
+      }
+    }
+
+    /* Infinite Falling Hearts Layer (Page 2) */
+    #hearts-rain-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .falling-heart {
+      position: absolute;
+      top: -40px;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation-name: fallDown, swaySide;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: 1, infinite;
+      animation-direction: normal, alternate;
+    }
+
+    @keyframes fallDown {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: var(--target-opacity, 0.85);
+      }
+      90% {
+        opacity: var(--target-opacity, 0.85);
+      }
+      100% {
+        transform: translateY(112vh) rotate(var(--spin, 360deg));
+        opacity: 0;
+      }
+    }
+
+    @keyframes swaySide {
+      0% { margin-left: -14px; }
+      100% { margin-left: 14px; }
+    }
+
+    /* Page Fade Transition */
+    .page-section {
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page-hidden {
+      display: none !important;
+      opacity: 0;
+      transform: translateY(20px) scale(0.97);
+    }
+
+    .page-active {
+      display: block;
+      animation: pageEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 relative">
+
+  <!-- Infinite Falling Hearts Container (Active on Page 2) -->
+  <div id="hearts-rain-container" aria-hidden="true"></div>
+
+  <!-- Soft Background Decorative Blobs -->
+  <div class="fixed top-[-80px] left-[-60px] w-72 h-72 bg-rose-300/40 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed bottom-[-80px] right-[-60px] w-80 h-80 bg-red-400/35 rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Main Responsive Container -->
+  <main class="w-full max-w-md relative z-10 my-auto">
+
+    <!-- ==================== PAGE 1: RATE KESERUAN HARI INI ==================== -->
+    <section id="page-1" class="page-section page-active glass-card rounded-3xl p-6 sm:p-8 text-center">
+      <!-- Top Cute Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-100/90 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold mb-4 shadow-sm">
+        <span class="animate-pulse">🎂</span>
+        <span>Spesial Ulang Tahun Kamu</span>
+      </div>
+
+      <!-- Animated Main Heart / Cake Emoji -->
+      <div class="text-5xl sm:text-6xl mb-3 animate-float select-none">
+        💖
+      </div>
+
+      <!-- Subtitle & Heading -->
+      <p class="font-romantic text-2xl sm:text-3xl text-rose-600 font-bold mb-1">
+        Selamat Ulang Tahun, Sayang!
+      </p>
+      <h1 class="text-2xl sm:text-3xl font-bold text-rose-900 tracking-tight mb-2">
+        Rate Keseruan Hari Ini ❤️
+      </h1>
+      <p class="text-sm sm:text-base text-rose-700/90 mb-7">
+        Pilih angka dari <span class="font-bold text-rose-800">1</span> sampai <span class="font-bold text-rose-800">5</span> sesuai seberapa seru hari ini buat kamu!
+      </p>
+
+      <!-- 5 Sequential Rating Options (1 - 5) -->
+      <div class="flex items-center justify-between gap-2 sm:gap-3 mb-5" role="group" aria-label="Pilih rating keseruan hari ini dari 1 sampai 5">
+        <button type="button" class="rate-btn flex-1 aspect-square rounded-2xl bg-white/90 border-2 border-rose-200 text-rose-700 font-bold text-xl sm:text-2xl shadow-sm flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-rose-300" data-rate="1">
+          1
+        </button>
+        <button type="button" class="rate-btn flex-1 aspect-square rounded-2xl bg-white/90 border-2 border-rose-200 text-rose-700 font-bold text-xl sm:text-2xl shadow-sm flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-rose-300" data-rate="2">
+          2
+        </button>
+        <button type="button" class="rate-btn flex-1 aspect-square rounded-2xl bg-white/90 border-2 border-rose-200 text-rose-700 font-bold text-xl sm:text-2xl shadow-sm flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-rose-300" data-rate="3">
+          3
+        </button>
+        <button type="button" class="rate-btn flex-1 aspect-square rounded-2xl bg-white/90 border-2 border-rose-200 text-rose-700 font-bold text-xl sm:text-2xl shadow-sm flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-rose-300" data-rate="4">
+          4
+        </button>
+        <button type="button" class="rate-btn flex-1 aspect-square rounded-2xl bg-white/90 border-2 border-rose-200 text-rose-700 font-bold text-xl sm:text-2xl shadow-sm flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-rose-300" data-rate="5">
+          5
+        </button>
+      </div>
+
+      <!-- Dynamic Emoji & Label Preview -->
+      <div id="rating-preview" class="min-h-[68px] flex flex-col items-center justify-center rounded-2xl bg-rose-50/85 border border-rose-100 px-4 py-2.5 mb-7 transition-all duration-300">
+        <span id="preview-emoji" class="text-2xl mb-0.5">✨</span>
+        <span id="preview-label" class="text-sm font-semibold text-rose-600">Sentuh angka di atas untuk menilai ya...</span>
+      </div>
+
+      <!-- Next Button ("Lanjut") -->
+      <button type="button" id="btn-next" disabled class="w-full py-3.5 px-6 rounded-2xl font-bold text-white text-base sm:text-lg shadow-lg transition-all duration-300 flex items-center justify-center gap-2 bg-rose-300 cursor-not-allowed opacity-75">
+        <span>Lanjut</span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ==================== PAGE 2: KESAN HARI INI ==================== -->
+    <section id="page-2" class="page-section page-hidden glass-card rounded-3xl p-6 sm:p-8 text-center">
+      <!-- Chosen Rating Badge from Page 1 -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs sm:text-sm font-bold shadow-md mb-4">
+        <span>Rating Kamu:</span>
+        <span id="chosen-rating-badge">5/5 — Terbaik Sedunia!</span>
+      </div>
+
+      <!-- Heading -->
+      <h2 class="text-2xl sm:text-3xl font-bold text-rose-900 tracking-tight mb-1">
+        Kesan Hari Ini 💕
+      </h2>
+      <p class="font-romantic text-xl sm:text-2xl text-rose-600 font-bold mb-3">
+        Ceritain dong perasaan kamu...
+      </p>
+
+      <!-- Impression Form -->
+      <form id="kesan-form" class="text-left space-y-4">
+        <div>
+          <label for="kesan-input" class="block text-sm font-semibold text-rose-800 mb-2">
+            Tulis kesan, momen paling seru, atau pesan buat aku:
+          </label>
+          <textarea
+            id="kesan-input"
+            rows="5"
+            required
+            placeholder="Contoh: Hari ini seru banget!! Makasih ya udah bikin ulang tahunku spesial banget... ❤️"
+            class="w-full rounded-2xl border-2 border-rose-200 bg-white/90 p-4 text-rose-900 placeholder-rose-300 text-sm sm:text-base focus:outline-none focus:border-rose-500 focus:ring-4 focus:ring-rose-200/70 transition resize-none shadow-inner"
+          ></textarea>
+          <div class="flex justify-between items-center mt-1.5 px-1">
+            <span id="form-error" class="text-xs font-semibold text-red-600 hidden">Tulis sedikit kesan dulu ya sayang 🥺</span>
+            <span id="char-count" class="text-xs text-rose-500 ml-auto">0 karakter</span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:from-rose-700 hover:to-pink-600 active:scale-[0.98] text-white font-bold text-base sm:text-lg shadow-lg shadow-rose-500/35 transition-all duration-200 flex items-center justify-center gap-2">
+          <span>Kirim Kesan</span>
+          <span>💌</span>
+        </button>
+
+        <button type="button" id="btn-back" class="w-full py-2.5 text-sm font-semibold text-rose-600 hover:text-rose-800 transition">
+          ← Ubah Rating
+        </button>
+      </form>
+
+      <!-- Sweet Confirmation / Thank You Card (Hidden until submitted) -->
+      <div id="thank-you-card" class="hidden text-center space-y-4 py-2">
+        <div class="text-5xl animate-float select-none">🥹❤️</div>
+        <h3 class="font-romantic text-3xl text-rose-700 font-bold">
+          Makasih Banyak, Sayang!
+        </h3>
+        <p class="text-sm sm:text-base text-rose-800">
+          Kesan kamu sudah tersimpan manis di hati aku. Semoga tahun ini penuh kebahagiaan buat kita berdua ya!
+        </p>
+
+        <!-- Saved Impression Display -->
+        <div class="rounded-2xl bg-rose-50/90 border border-rose-200 p-4 text-left shadow-inner">
+          <p class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-1">Kesan Tersimpan:</p>
+          <p id="saved-kesan-text" class="text-sm sm:text-base text-rose-900 italic leading-relaxed break-words"></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button type="button" id="btn-edit-kesan" class="flex-1 py-3 px-4 rounded-2xl bg-white border-2 border-rose-200 text-rose-700 font-bold text-sm hover:bg-rose-50 transition">
+            ✏️ Edit Kesan
+          </button>
+          <button type="button" id="btn-replay" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-500 text-white font-bold text-sm shadow-md hover:from-rose-700 hover:to-pink-600 transition">
+            🔄 Ulangi dari Awal
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Rating Metadata
+    const ratingInfo = {
+      1: { emoji: '🙂', label: '1 — Lumayan Seru' },
+      2: { emoji: '😊', label: '2 — Seru' },
+      3: { emoji: '😍', label: '3 — Seru Banget' },
+      4: { emoji: '🥰', label: '4 — Super Seru' },
+      5: { emoji: '💖', label: '5 — Terbaik Sedunia!' }
+    };
+
+    let selectedRating = null;
+    let heartRainInterval = null;
+
+    // DOM Elements
+    const page1 = document.getElementById('page-1');
+    const page2 = document.getElementById('page-2');
+    const rateButtons = document.querySelectorAll('.rate-btn');
+    const previewEmoji = document.getElementById('preview-emoji');
+    const previewLabel = document.getElementById('preview-label');
+    const btnNext = document.getElementById('btn-next');
+    const btnBack = document.getElementById('btn-back');
+    const chosenRatingBadge = document.getElementById('chosen-rating-badge');
+
+    const kesanForm = document.getElementById('kesan-form');
+    const kesanInput = document.getElementById('kesan-input');
+    const charCount = document.getElementById('char-count');
+    const formError = document.getElementById('form-error');
+    const thankYouCard = document.getElementById('thank-you-card');
+    const savedKesanText = document.getElementById('saved-kesan-text');
+    const btnEditKesan = document.getElementById('btn-edit-kesan');
+    const btnReplay = document.getElementById('btn-replay');
+    const heartsRainContainer = document.getElementById('hearts-rain-container');
+
+    /**
+     * Updates the preview box on Page 1 with emoji and label
+     */
+    function updatePreview(rate) {
+      if (!rate || !ratingInfo[rate]) {
+        previewEmoji.textContent = '✨';
+        previewLabel.textContent = 'Sentuh angka di atas untuk menilai ya...';
+        return;
+      }
+      previewEmoji.textContent = ratingInfo[rate].emoji;
+      previewLabel.textContent = ratingInfo[rate].label;
+    }
+
+    /**
+     * Creates a cute heart burst effect around the clicked rating button
+     */
+    function spawnHeartBurst(targetEl) {
+      const rect = targetEl.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const hearts = ['❤️', '💗', '💕', '💖', '🩷'];
+
+      for (let i = 0; i < 8; i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-heart';
+        el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+        const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.4 - 0.2);
+        const distance = 45 + Math.random() * 45;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance - 18;
+        const rot = (Math.random() * 90 - 45) + 'deg';
+
+        el.style.left = `${centerX - 10}px`;
+        el.style.top = `${centerY - 10}px`;
+        el.style.setProperty('--tx', `${tx}px`);
+        el.style.setProperty('--ty', `${ty}px`);
+        el.style.setProperty('--rot', rot);
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    }
+
+    /**
+     * Rating button interactions (hover, focus, click)
+     */
+    rateButtons.forEach((btn) => {
+      const rate = Number(btn.dataset.rate);
+
+      btn.addEventListener('mouseenter', () => {
+        updatePreview(rate);
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        updatePreview(selectedRating);
+      });
+
+      btn.addEventListener('click', () => {
+        selectedRating = rate;
+        rateButtons.forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        updatePreview(rate);
+        spawnHeartBurst(btn);
+
+        // Enable Next button
+        btnNext.disabled = false;
+        btnNext.className =
+          'w-full py-3.5 px-6 rounded-2xl font-bold text-white text-base sm:text-lg shadow-lg shadow-rose-500/35 transition-all duration-300 flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 via-red-500 to-pink-500 hover:from-rose-700 hover:to-pink-600 active:scale-[0.98] cursor-pointer';
+      });
+    });
+
+    /**
+     * Spawns a single small falling heart on Page 2
+     */
+    function createFallingHeart() {
+      const heart = document.createElement('span');
+      const heartSymbols = ['❤️', '💗', '💕', '💖', '🩷', '💓'];
+      heart.className = 'falling-heart';
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+
+      const size = 12 + Math.random() * 14; // Small cute hearts (12px - 26px)
+      const leftPos = Math.random() * 100; // vw
+      const fallDuration = 4.5 + Math.random() * 4.5; // seconds
+      const swayDuration = 2 + Math.random() * 2.5;
+      const targetOpacity = 0.55 + Math.random() * 0.4;
+      const spin = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 240);
+
+      heart.style.left = `${leftPos}vw`;
+      heart.style.fontSize = `${size}px`;
+      heart.style.animationDuration = `${fallDuration}s, ${swayDuration}s`;
+      heart.style.setProperty('--target-opacity', targetOpacity.toFixed(2));
+      heart.style.setProperty('--spin', `${spin}deg`);
+
+      heartsRainContainer.appendChild(heart);
+
+      // Remove element after it finishes falling to keep DOM clean & infinite smooth performance
+      setTimeout(() => {
+        heart.remove();
+      }, fallDuration * 1000 + 200);
+    }
+
+    /**
+     * Starts continuous, never-ending falling hearts animation
+     */
+    function startHeartsRain() {
+      if (heartRainInterval) return;
+
+      // Initial gentle wave
+      for (let i = 0; i < 12; i++) {
+        setTimeout(createFallingHeart, i * 180);
+      }
+
+      // Infinite spawning loop
+      heartRainInterval = setInterval(createFallingHeart, 260);
+    }
+
+    /**
+     * Stops falling hearts animation when returning to Page 1
+     */
+    function stopHeartsRain() {
+      if (heartRainInterval) {
+        clearInterval(heartRainInterval);
+        heartRainInterval = null;
+      }
+      heartsRainContainer.innerHTML = '';
+    }
+
+    /**
+     * Navigation: Page 1 -> Page 2
+     */
+    btnNext.addEventListener('click', () => {
+      if (!selectedRating) return;
+      chosenRatingBadge.textContent = `${ratingInfo[selectedRating].emoji} ${selectedRating}/5 — ${ratingInfo[selectedRating].label.split('— ')[1]}`;
+
+      page1.classList.remove('page-active');
+      page1.classList.add('page-hidden');
+
+      page2.classList.remove('page-hidden');
+      page2.classList.add('page-active');
+
+      // Ensure continuous falling hearts run on Page 2
+      startHeartsRain();
+    });
+
+    /**
+     * Navigation: Page 2 -> Page 1
+     */
+    btnBack.addEventListener('click', () => {
+      page2.classList.remove('page-active');
+      page2.classList.add('page-hidden');
+
+      page1.classList.remove('page-hidden');
+      page1.classList.add('page-active');
+      stopHeartsRain();
+    });
+
+    /**
+     * Character counter for textarea
+     */
+    kesanInput.addEventListener('input', () => {
+      const length = kesanInput.value.length;
+      charCount.textContent = `${length} karakter`;
+      if (length > 0) {
+        formError.classList.add('hidden');
+      }
+    });
+
+    /**
+     * Form Submit: Shows sweet thank you card while keeping infinite hearts falling
+     */
+    kesanForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = kesanInput.value.trim();
+
+      if (!text) {
+        formError.classList.remove('hidden');
+        kesanInput.focus();
+        return;
+      }
+
+      savedKesanText.textContent = `"${text}"`;
+      kesanForm.classList.add('hidden');
+      thankYouCard.classList.remove('hidden');
+    });
+
+    /**
+     * Edit Impression button
+     */
+    btnEditKesan.addEventListener('click', () => {
+      thankYouCard.classList.add('hidden');
+      kesanForm.classList.remove('hidden');
+      kesanInput.focus();
+    });
+
+    /**
+     * Replay from beginning
+     */
+    btnReplay.addEventListener('click', () => {
+      selectedRating = null;
+      rateButtons.forEach((b) => b.classList.remove('selected'));
+      updatePreview(null);
+
+      btnNext.disabled = true;
+      btnNext.className =
+        'w-full py-3.5 px-6 rounded-2xl font-bold text-white text-base sm:text-lg shadow-lg transition-all duration-300 flex items-center justify-center gap-2 bg-rose-300 cursor-not-allowed opacity-75';
+
+      kesanInput.value = '';
+      charCount.textContent = '0 karakter';
+      thankYouCard.classList.add('hidden');
+      kesanForm.classList.remove('hidden');
+
+      page2.classList.remove('page-active');
+      page2.classList.add('page-hidden');
+      page1.classList.remove('page-hidden');
+      page1.classList.add('page-active');
+
+      stopHeartsRain();
+    });
+  </script>
+</body>
+</html>
